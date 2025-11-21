@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>UAE Restaurant POS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      color: #222;
+    }
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    header small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    nav {
+      width: 220px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 12px 0;
+    }
+    nav h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      padding: 0 16px 8px;
+      margin: 0;
+      opacity: 0.7;
+    }
+    nav button {
+      width: 100%;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      color: #e5e7eb;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    nav button:hover,
+    nav button.active {
+      background: #1f2937;
+    }
+    main {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr;
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        flex-direction: column;
+      }
+      nav {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+      }
+      nav h2 { display: none; }
+      nav button {
+        flex: 1;
+        justify-content: center;
+      }
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+      gap: 10px;
+    }
+    .product {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .product h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+    .product small {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .product button {
+      margin-top: 6px;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+      font-size: 13px;
+    }
+    .product button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .flex {
+      display: flex;
+    }
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .flex-gap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0;
+    }
+    input, select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.2);
+    }
+    .btn-primary {
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-secondary {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .totals {
+      margin-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 8px;
+      font-size: 13px;
+    }
+    .totals div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .totals div.total-line {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #f3f4f6;
+    }
+    .pill.dine-in { background: #d1fae5; color: #047857; }
+    .pill.takeaway { background: #fee2e2; color: #b91c1c; }
+    .pill.delivery { background: #e0f2fe; color: #0369a1; }
+    .pill.online { background: #ede9fe; color: #5b21b6; }
+    .summary-boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .summary-box {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .summary-box span {
+      display: block;
+    }
+    .summary-box .label {
+      opacity: 0.7;
+    }
+    .summary-box .value {
+      font-size: 16px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .muted {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .status {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <!-- Replace with your own logo image if needed -->
+    <img src="https://via.placeholder.com/80x80.png?text=POS" alt="Restaurant POS Logo">
+    <div>
+      <h1>UAE Restaurant POS</h1>
+      <small>Delivery • Dine-In • Takeaway • VAT 5% • Inventory</small>
+    </div>
+  </div>
+  <div>
+    <span class="status">Ready POS • Works offline once loaded</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav>
+    <h2>Menu</h2>
+    <button class="active" data-view="pos-view">🧾 POS</button>
+    <button data-view="inventory-view">📦 Inventory</button>
+    <button data-view="purchases-view">📥 Purchases</button>
+    <button data-view="expenses-view">💸 Expenses</button>
+    <button data-view="staff-view">👥 Staff</button>
+    <button data-view="reports-view">📊 Reports</button>
+    <button data-view="about-view">⚙️ About</button>
+  </nav>
+
+  <main>
+    <!-- POS VIEW -->
+    <section id="pos-view" class="view active">
+      <div class="card">
+        <div class="flex-between">
+          <h3>POS • New Order</h3>
+          <span class="tag">UAE VAT 5%</span>
+        </div>
+        <div class="pos-layout">
+          <!-- Product list -->
+          <div>
+            <div class="flex-between" style="margin-bottom:6px;">
+              <strong>Menu items</strong>
+              <span class="muted">Click “Add” to send items to the cart.</span>
+            </div>
+            <div class="grid" id="product-list"></div>
+          </div>
+
+          <!-- Cart / order -->
+          <div>
+            <div class="flex-between" style="margin-bottom:6px;">
+              <strong>Current order</strong>
+              <span id="order-id-label" class="muted">Order: #1</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Line</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-body">
+                <tr><td colspan="5" class="muted">No items yet.</td></tr>
+              </tbody>
+            </table>
+            <div class="totals">
+              <div><span>Subtotal</span><span id="subtotal">AED 0.00</span></div>
+              <div><span>VAT 5%</span><span id="vat">AED 0.00</span></div>
+              <div class="total-line"><span>Total</span><span id="total">AED 0.00</span></div>
+            </div>
+            <div style="margin-top:8px;" class="flex-gap">
+              <div style="flex:1;min-width:120px;">
+                <label style="font-size:12px;">Order type</label>
+                <select id="order-type">
+                  <option value="dine-in">Dine-in</option>
+                  <option value="takeaway">Takeaway</option>
+                  <option value="delivery">Delivery</option>
+                  <option value="online">Online</option>
+                </select>
+              </div>
+              <div style="flex:1;min-width:120px;">
+                <label style="font-size:12px;">Customer / Table</label>
+                <input id="customer-ref" placeholder="e.g. Table 3 or Customer name" />
+              </div>
+            </div>
+            <div style="margin-top:10px;" class="flex-between">
+              <button class="btn-secondary" id="clear-cart-btn">Clear</button>
+              <button class="btn-primary" id="complete-order-btn">Complete order</button>
+            </div>
+            <div class="muted" id="pos-message"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between">
+          <h3>Recent orders</h3>
+          <span class="muted">Latest 10 orders</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Ref</th>
+              <th>Total (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <tr><td colspan="5" class="muted">No orders yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INVENTORY VIEW -->
+    <section id="inventory-view" class="view">
+      <div class="card">
+        <div class="flex-between">
+          <h3>Inventory / Stock</h3>
+          <span class="muted">Items used for dine-in, takeaway, delivery, and online orders.</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price (AED)</th>
+              <th>Stock</th>
+              <th>Adjust</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Add new product</h3>
+        <form id="add-product-form">
+          <div class="flex-gap">
+            <div style="flex:2;min-width:150px;">
+              <label style="font-size:12px;">Name</label>
+              <input id="new-product-name" required />
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:12px;">Category</label>
+              <input id="new-product-category" placeholder="e.g. Burger" />
+            </div>
+            <div style="flex:1;min-width:100px;">
+              <label style="font-size:12px;">Price (AED)</label>
+              <input id="new-product-price" type="number" step="0.01" min="0" required />
+            </div>
+            <div style="flex:1;min-width:100px;">
+              <label style="font-size:12px;">Initial stock</label>
+              <input id="new-product-stock" type="number" min="0" value="0" required />
+            </div>
+            <div style="align-self:flex-end;">
+              <button class="btn-primary" type="submit">Add product</button>
+            </div>
+          </div>
+        </form>
+        <div class="muted" id="inventory-message"></div>
+      </div>
+    </section>
+
+    <!-- PURCHASES VIEW -->
+    <section id="purchases-view" class="view">
+      <div class="card">
+        <h3>Purchases / Cost of Goods</h3>
+        <form id="purchase-form">
+          <div class="flex-gap">
+            <div style="flex:2;min-width:150px;">
+              <label style="font-size:12px;">Product</label>
+              <select id="purchase-product" required></select>
+            </div>
+            <div style="flex:1;min-width:100px;">
+              <label style="font-size:12px;">Quantity</label>
+              <input id="purchase-qty" type="number" min="1" value="1" required />
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:12px;">Unit cost (AED)</label>
+              <input id="purchase-cost" type="number" step="0.01" min="0" required />
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label style="font-size:12px;">Date</label>
+              <input id="purchase-date" type="date" required />
+            </div>
+            <div style="align-self:flex-end;">
+              <button type="submit" class="btn-primary">Add purchase</button>
+            </div>
+          </div>
+        </form>
+        <div class="muted" id="purchase-message"></div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between">
+          <h3>Purchase history</h3>
+          <span class="muted">Used for stock and P&amp;L (COGS).</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit cost</th>
+              <th>Total (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="purchases-table-body">
+            <tr><td colspan="5" class="muted">No purchases yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EXPENSES VIEW -->
+    <section id="expenses-view" class="view">
+      <div class="card">
+        <h3>Expenses</h3>
+        <form id="expense-form">
+          <div class="flex-gap">
+            <div style="flex:1;min-width:140px;">
+              <label style="font-size:12px;">Date</label>
+              <input id="expense-date" type="date" required />
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label style="font-size:12px;">Category</label>
+              <input id="expense-category" placeholder="Rent, utilities..." required />
+            </div>
+            <div style="flex:2;min-width:180px;">
+              <label style="font-size:12px;">Description</label>
+              <input id="expense-description" placeholder="Optional details" />
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:12px;">Amount (AED)</label>
+              <input id="expense-amount" type="number" step="0.01" min="0" required />
+            </div>
+            <div style="align-self:flex-end;">
+              <button type="submit" class="btn-primary">Add expense</button>
+            </div>
+          </div>
+        </form>
+        <div class="muted" id="expense-message"></div>
+      </div>
+
+      <div class="card">
+        <h3>Expense list</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-table-body">
+            <tr><td colspan="4" class="muted">No expenses yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STAFF VIEW -->
+    <section id="staff-view" class="view">
+      <div class="card">
+        <h3>Staff salaries</h3>
+        <form id="staff-form">
+          <div class="flex-gap">
+            <div style="flex:2;min-width:150px;">
+              <label style="font-size:12px;">Name</label>
+              <input id="staff-name" required />
+            </div>
+            <div style="flex:2;min-width:150px;">
+              <label style="font-size:12px;">Role</label>
+              <input id="staff-role" required />
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:12px;">Monthly salary (AED)</label>
+              <input id="staff-salary" type="number" step="0.01" min="0" required />
+            </div>
+            <div style="align-self:flex-end;">
+              <button type="submit" class="btn-primary">Add staff</button>
+            </div>
+          </div>
+        </form>
+        <div class="muted" id="staff-message"></div>
+      </div>
+
+      <div class="card">
+        <h3>Staff list</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Monthly salary (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="staff-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTS VIEW -->
+    <section id="reports-view" class="view">
+      <div class="card">
+        <div class="flex-between">
+          <h3>Monthly Profit &amp; Loss</h3>
+          <span class="muted">Based on orders, purchases, expenses, and staff salaries.</span>
+        </div>
+        <div class="flex-gap" style="margin-bottom:10px;">
+          <div style="flex:1;min-width:160px;">
+            <label style="font-size:12px;">Month</label>
+            <input type="month" id="report-month" />
+          </div>
+          <div style="align-self:flex-end;">
+            <button class="btn-primary" id="run-report-btn">Generate report</button>
+          </div>
+        </div>
+        <div class="summary-boxes">
+          <div class="summary-box">
+            <span class="label">Revenue (incl. VAT)</span>
+            <span class="value" id="report-revenue">AED 0.00</span>
+          </div>
+          <div class="summary-box">
+            <span class="label">Cost of goods (purchases)</span>
+            <span class="value" id="report-cogs">AED 0.00</span>
+          </div>
+          <div class="summary-box">
+            <span class="label">Expenses</span>
+            <span class="value" id="report-expenses">AED 0.00</span>
+          </div>
+          <div class="summary-box">
+            <span class="label">Staff salaries</span>
+            <span class="value" id="report-salaries">AED 0.00</span>
+          </div>
+          <div class="summary-box">
+            <span class="label">Net profit</span>
+            <span class="value" id="report-profit">AED 0.00</span>
+          </div>
+        </div>
+        <p class="muted" id="report-note"></p>
+      </div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section id="about-view" class="view">
+      <div class="card">
+        <h3>About this POS</h3>
+        <p style="font-size:13px;">
+          This is a ready restaurant POS front-end for a UAE restaurant. It supports dine-in, takeaway,
+          delivery, and online orders with 5 percent VAT, inventory and stock, purchases, expenses,
+          staff salaries, and monthly profit and loss reports.
+        </p>
+        <p class="muted">
+          Tech stack: HTML, CSS, vanilla JavaScript.  
+          Note: This demo stores data in memory only. For production use, connect it to a secure backend
+          and database (for example Node / Laravel / .NET with MySQL or PostgreSQL).
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // ==============================
+  // Simple UAE Restaurant POS
+  // ==============================
+  const VAT_RATE = 0.05;
+
+  // DATA MODELS (in-memory)
+  let products = [
+    { id: 1, name: "Cheese Burger", category: "Main", price: 25, stock: 30 },
+    { id: 2, name: "Chicken Shawarma", category: "Main", price: 18, stock: 40 },
+    { id: 3, name: "French Fries", category: "Side", price: 10, stock: 50 },
+    { id: 4, name: "Soft Drink", category: "Drink", price: 6, stock: 80 },
+    { id: 5, name: "Fresh Juice", category: "Drink", price: 12, stock: 25 }
+  ];
+  let cart = []; // { productId, qty }
+  let orders = []; // { id, date, type, customerRef, items, subtotal, vat, total }
+  let purchases = []; // { productId, qty, unitCost, totalCost, date }
+  let expenses = []; // { date, category, description, amount }
+  let staff = [
+    { id: 1, name: "Ali", role: "Cashier", monthlySalary: 2500 },
+    { id: 2, name: "Sara", role: "Chef", monthlySalary: 3500 }
+  ];
+  let nextOrderId = 1;
+  let nextStaffId = 3;
+
+  // ==============================
+  // Helpers
+  // ==============================
+  function formatCurrency(amount) {
+    return "AED " + amount.toFixed(2);
+  }
+
+  function findProduct(id) {
+    return products.find(p => p.id === id);
+  }
+
+  function todayDateStr() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function sameMonth(date, year, monthIndex) {
+    const d = new Date(date);
+    return d.getFullYear() === year && d.getMonth() === monthIndex;
+  }
+
+  // ==============================
+  // Navigation
+  // ==============================
+  const navButtons = document.querySelectorAll("nav button");
+  const views = document.querySelectorAll(".view");
+
+  navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const viewId = btn.getAttribute("data-view");
+      navButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      views.forEach(v => {
+        v.classList.toggle("active", v.id === viewId);
+      });
+    });
+  });
+
+  // ==============================
+  // POS: Products and Cart
+  // ==============================
+  const productListEl = document.getElementById("product-list");
+  const cartBodyEl = document.getElementById("cart-body");
+  const subtotalEl = document.getElementById("subtotal");
+  const vatEl = document.getElementById("vat");
+  const totalEl = document.getElementById("total");
+  const orderTypeEl = document.getElementById("order-type");
+  const customerRefEl = document.getElementById("customer-ref");
+  const posMessageEl = document.getElementById("pos-message");
+  const orderIdLabelEl = document.getElementById("order-id-label");
+  const ordersTableBodyEl = document.getElementById("orders-table-body");
+
+  function renderProducts() {
+    productListEl.innerHTML = "";
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "product";
+      const stockLabel = p.stock > 0 ? `Stock: ${p.stock}` : "Out of stock";
+      card.innerHTML = `
+        <h4>${p.name}</h4>
+        <small>${p.category}</small>
+        <small>Price: ${formatCurrency(p.price)}</small>
+        <small>${stockLabel}</small>
+      `;
+      const btn = document.createElement("button");
+      btn.textContent = p.stock > 0 ? "Add" : "Out of stock";
+      btn.disabled = p.stock <= 0;
+      btn.addEventListener("click", () => addToCart(p.id));
+      card.appendChild(btn);
+      productListEl.appendChild(card);
+    });
+  }
+
+  function addToCart(productId) {
+    const product = findProduct(productId);
+    if (!product || product.stock <= 0) {
+      return;
+    }
+    const existing = cart.find(c => c.productId === productId);
+    if (existing) {
+      if (existing.qty < product.stock) {
+        existing.qty += 1;
+      }
+    } else {
+      cart.push({ productId, qty: 1 });
+    }
+    renderCart();
+    posMessageEl.textContent = "";
+  }
+
+  function updateCartQty(productId, delta) {
+    const item = cart.find(c => c.productId === productId);
+    if (!item) return;
+    const product = findProduct(productId);
+    const newQty = item.qty + delta;
+    if (newQty <= 0) {
+      cart = cart.filter(c => c.productId !== productId);
+    } else if (newQty <= product.stock) {
+      item.qty = newQty;
+    }
+    renderCart();
+  }
+
+  function removeFromCart(productId) {
+    cart = cart.filter(c => c.productId !== productId);
+    renderCart();
+  }
+
+  function calculateCartTotals() {
+    let subtotal = 0;
+    cart.forEach(item => {
+      const p = findProduct(item.productId);
+      if (p) {
+        subtotal += p.price * item.qty;
+      }
+    });
+    const vat = subtotal * VAT_RATE;
+    const total = subtotal + vat;
+    return { subtotal, vat, total };
+  }
+
+  function renderCart() {
+    cartBodyEl.innerHTML = "";
+    if (cart.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "muted";
+      cell.textContent = "No items yet.";
+      row.appendChild(cell);
+      cartBodyEl.appendChild(row);
+    } else {
+      cart.forEach(item => {
+        const p = findProduct(item.productId);
+        const row = document.createElement("tr");
+        const lineTotal = p.price * item.qty;
+        row.innerHTML = `
+          <td>${p.name}</td>
+          <td>
+            <button class="qty-btn" data-action="dec">-</button>
+            <span style="margin:0 4px;">${item.qty}</span>
+            <button class="qty-btn" data-action="inc">+</button>
+          </td>
+          <td>${formatCurrency(p.price)}</td>
+          <td>${formatCurrency(lineTotal)}</td>
+          <td><button class="btn-secondary" data-action="remove">x</button></td>
+        `;
+        const btns = row.querySelectorAll("button");
+        btns.forEach(btn => {
+          const action = btn.getAttribute("data-action");
+          if (action === "dec") {
+            btn.addEventListener("click", () => updateCartQty(item.productId, -1));
+          } else if (action === "inc") {
+            btn.addEventListener("click", () => updateCartQty(item.productId, 1));
+          } else if (action === "remove") {
+            btn.addEventListener("click", () => removeFromCart(item.productId));
+          }
+        });
+        cartBodyEl.appendChild(row);
+      });
+    }
+    const totals = calculateCartTotals();
+    subtotalEl.textContent = formatCurrency(totals.subtotal);
+    vatEl.textContent = formatCurrency(totals.vat);
+    totalEl.textContent = formatCurrency(totals.total);
+  }
+
+  document.getElementById("clear-cart-btn").addEventListener("click", () => {
+    cart = [];
+    renderCart();
+    posMessageEl.textContent = "Cart cleared.";
+  });
+
+  document.getElementById("complete-order-btn").addEventListener("click", () => {
+    if (cart.length === 0) {
+      posMessageEl.textContent = "Please add at least one item to the cart.";
+      return;
+    }
+    const totals = calculateCartTotals();
+    const type = orderTypeEl.value;
+    const customerRef = customerRefEl.value.trim();
+    // Check stock again
+    for (const item of cart) {
+      const p = findProduct(item.productId);
+      if (!p || item.qty > p.stock) {
+        posMessageEl.textContent = "Not enough stock for " + (p ? p.name : "item") + ".";
+        return;
+      }
+    }
+    // Deduct stock
+    cart.forEach(item => {
+      const p = findProduct(item.productId);
+      p.stock -= item.qty;
+    });
+    // Save order
+    const order = {
+      id: nextOrderId++,
+      date: new Date().toISOString(),
+      type,
+      customerRef,
+      items: cart.map(c => ({ ...c })),
+      subtotal: totals.subtotal,
+      vat: totals.vat,
+      total: totals.total
+    };
+    orders.unshift(order);
+    // Reset cart
+    cart = [];
+    renderCart();
+    renderProducts();
+    renderOrdersTable();
+    orderIdLabelEl.textContent = "Order: #" + nextOrderId;
+    posMessageEl.textContent = "Order #" + order.id + " completed successfully.";
+  });
+
+  function renderOrdersTable() {
+    ordersTableBodyEl.innerHTML = "";
+    if (orders.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "muted";
+      cell.textContent = "No orders yet.";
+      row.appendChild(cell);
+      ordersTableBodyEl.appendChild(row);
+      return;
+    }
+    orders.slice(0, 10).forEach(o => {
+      const row = document.createElement("tr");
+      const d = new Date(o.date);
+      const dateStr = d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      let pillClass = "pill";
+      if (o.type === "dine-in") pillClass += " dine-in";
+      if (o.type === "takeaway") pillClass += " takeaway";
+      if (o.type === "delivery") pillClass += " delivery";
+      if (o.type === "online") pillClass += " online";
+      row.innerHTML = `
+        <td>#${o.id}</td>
+        <td>${dateStr}</td>
+        <td><span class="${pillClass}">${o.type}</span></td>
+        <td>${o.customerRef || "-"}</td>
+        <td>${formatCurrency(o.total)}</td>
+      `;
+      ordersTableBodyEl.appendChild(row);
+    });
+  }
+
+  // ==============================
+  // Inventory view
+  // ==============================
+  const inventoryTableBodyEl = document.getElementById("inventory-table-body");
+  const inventoryMessageEl = document.getElementById("inventory-message");
+
+  function renderInventoryTable() {
+    inventoryTableBodyEl.innerHTML = "";
+    products.forEach(p => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${p.name}</td>
+        <td>${p.category || "-"}</td>
+        <td>${formatCurrency(p.price)}</td>
+        <td>${p.stock}</td>
+        <td>
+          <input type="number" min="-9999" max="9999" value="0" style="width:70px;" />
+          <button class="btn-secondary">Apply</button>
+        </td>
+      `;
+      const input = row.querySelector("input");
+      const btn = row.querySelector("button");
+      btn.addEventListener("click", () => {
+        const delta = parseInt(input.value, 10) || 0;
+        p.stock = Math.max(0, p.stock + delta);
+        input.value = 0;
+        renderInventoryTable();
+        renderProducts();
+        inventoryMessageEl.textContent = "Stock updated for " + p.name + ".";
+      });
+      inventoryTableBodyEl.appendChild(row);
+    });
+  }
+
+  const addProductForm = document.getElementById("add-product-form");
+  addProductForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("new-product-name").value.trim();
+    const category = document.getElementById("new-product-category").value.trim();
+    const price = parseFloat(document.getElementById("new-product-price").value) || 0;
+    const stock = parseInt(document.getElementById("new-product-stock").value, 10) || 0;
+    if (!name || price < 0 || stock < 0) {
+      inventoryMessageEl.textContent = "Please enter valid product data.";
+      return;
+    }
+    const newProduct = {
+      id: products.length ? Math.max(...products.map(p => p.id)) + 1 : 1,
+      name,
+      category,
+      price,
+      stock
+    };
+    products.push(newProduct);
+    addProductForm.reset();
+    renderProducts();
+    renderInventoryTable();
+    renderPurchaseProductOptions();
+    inventoryMessageEl.textContent = "Product added: " + name + ".";
+  });
+
+  // ==============================
+  // Purchases view
+  // ==============================
+  const purchaseProductEl = document.getElementById("purchase-product");
+  const purchaseDateEl = document.getElementById("purchase-date");
+  const purchaseMessageEl = document.getElementById("purchase-message");
+  const purchasesTableBodyEl = document.getElementById("purchases-table-body");
+
+  function renderPurchaseProductOptions() {
+    purchaseProductEl.innerHTML = "";
+    products.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.name;
+      purchaseProductEl.appendChild(opt);
+    });
+  }
+
+  function renderPurchasesTable() {
+    purchasesTableBodyEl.innerHTML = "";
+    if (purchases.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "muted";
+      cell.textContent = "No purchases yet.";
+      row.appendChild(cell);
+      purchasesTableBodyEl.appendChild(row);
+      return;
+    }
+    purchases.slice().reverse().forEach(pu => {
+      const row = document.createElement("tr");
+      const product = findProduct(pu.productId);
+      row.innerHTML = `
+        <td>${pu.date}</td>
+        <td>${product ? product.name : "-"}</td>
+        <td>${pu.qty}</td>
+        <td>${formatCurrency(pu.unitCost)}</td>
+        <td>${formatCurrency(pu.totalCost)}</td>
+      `;
+      purchasesTableBodyEl.appendChild(row);
+    });
+  }
+
+  const purchaseForm = document.getElementById("purchase-form");
+  purchaseForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const productId = parseInt(purchaseProductEl.value, 10);
+    const qty = parseInt(document.getElementById("purchase-qty").value, 10) || 0;
+    const unitCost = parseFloat(document.getElementById("purchase-cost").value) || 0;
+    const date = purchaseDateEl.value || todayDateStr();
+    if (!productId || qty <= 0 || unitCost < 0) {
+      purchaseMessageEl.textContent = "Please enter valid purchase data.";
+      return;
+    }
+    const product = findProduct(productId);
+    if (!product) {
+      purchaseMessageEl.textContent = "Invalid product.";
+      return;
+    }
+    const totalCost = qty * unitCost;
+    purchases.push({ productId, qty, unitCost, totalCost, date });
+    // Increase stock
+    product.stock += qty;
+    purchaseForm.reset();
+    purchaseDateEl.value = todayDateStr();
+    renderProducts();
+    renderInventoryTable();
+    renderPurchasesTable();
+    purchaseMessageEl.textContent = "Purchase recorded and stock updated.";
+  });
+
+  // ==============================
+  // Expenses view
+  // ==============================
+  const expenseForm = document.getElementById("expense-form");
+  const expenseMessageEl = document.getElementById("expense-message");
+  const expensesTableBodyEl = document.getElementById("expenses-table-body");
+  const expenseDateEl = document.getElementById("expense-date");
+
+  function renderExpensesTable() {
+    expensesTableBodyEl.innerHTML = "";
+    if (expenses.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4;
+      cell.className = "muted";
+      cell.textContent = "No expenses yet.";
+      row.appendChild(cell);
+      expensesTableBodyEl.appendChild(row);
+      return;
+    }
+    expenses.slice().reverse().forEach(ex => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${ex.date}</td>
+        <td>${ex.category}</td>
+        <td>${ex.description || "-"}</td>
+        <td>${formatCurrency(ex.amount)}</td>
+      `;
+      expensesTableBodyEl.appendChild(row);
+    });
+  }
+
+  expenseForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const date = expenseDateEl.value || todayDateStr();
+    const category = document.getElementById("expense-category").value.trim();
+    const description = document.getElementById("expense-description").value.trim();
+    const amount = parseFloat(document.getElementById("expense-amount").value) || 0;
+    if (!category || amount < 0) {
+      expenseMessageEl.textContent = "Please enter valid expense data.";
+      return;
+    }
+    expenses.push({ date, category, description, amount });
+    expenseForm.reset();
+    expenseDateEl.value = todayDateStr();
+    renderExpensesTable();
+    expenseMessageEl.textContent = "Expense added.";
+  });
+
+  // ==============================
+  // Staff view
+  // ==============================
+  const staffForm = document.getElementById("staff-form");
+  const staffMessageEl = document.getElementById("staff-message");
+  const staffTableBodyEl = document.getElementById("staff-table-body");
+
+  function renderStaffTable() {
+    staffTableBodyEl.innerHTML = "";
+    staff.forEach(s => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${s.name}</td>
+        <td>${s.role}</td>
+        <td>${formatCurrency(s.monthlySalary)}</td>
+      `;
+      staffTableBodyEl.appendChild(row);
+    });
+  }
+
+  staffForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("staff-name").value.trim();
+    const role = document.getElementById("staff-role").value.trim();
+    const salary = parseFloat(document.getElementById("staff-salary").value) || 0;
+    if (!name || !role || salary < 0) {
+      staffMessageEl.textContent = "Please enter valid staff data.";
+      return;
+    }
+    staff.push({ id: nextStaffId++, name, role, monthlySalary: salary });
+    staffForm.reset();
+    renderStaffTable();
+    staffMessageEl.textContent = "Staff member added.";
+  });
+
+  // ==============================
+  // Reports view (P&L)
+  // ==============================
+  const reportMonthEl = document.getElementById("report-month");
+  const runReportBtn = document.getElementById("run-report-btn");
+  const reportRevenueEl = document.getElementById("report-revenue");
+  const reportCogsEl = document.getElementById("report-cogs");
+  const reportExpensesEl = document.getElementById("report-expenses");
+  const reportSalariesEl = document.getElementById("report-salaries");
+  const reportProfitEl = document.getElementById("report-profit");
+  const reportNoteEl = document.getElementById("report-note");
+
+  runReportBtn.addEventListener("click", () => {
+    const monthVal = reportMonthEl.value;
+    if (!monthVal) {
+      reportNoteEl.textContent = "Please choose a month.";
+      return;
+    }
+    const [yearStr, monthStr] = monthVal.split("-");
+    const year = parseInt(yearStr, 10);
+    const monthIndex = parseInt(monthStr, 10) - 1;
+
+    // Revenue
+    const revenue = orders
+      .filter(o => sameMonth(o.date, year, monthIndex))
+      .reduce((sum, o) => sum + o.total, 0);
+
+    // COGS from purchases
+    const cogs = purchases
+      .filter(p => sameMonth(p.date, year, monthIndex))
+      .reduce((sum, p) => sum + p.totalCost, 0);
+
+    // Expenses
+    const expTotal = expenses
+      .filter(ex => sameMonth(ex.date, year, monthIndex))
+      .reduce((sum, ex) => sum + ex.amount, 0);
+
+    // Salaries: simple assumption = sum of monthly salaries
+    const salaryTotal = staff.reduce((sum, s) => sum + s.monthlySalary, 0);
+
+    const profit = revenue - (cogs + expTotal + salaryTotal);
+
+    reportRevenueEl.textContent = formatCurrency(revenue);
+    reportCogsEl.textContent = formatCurrency(cogs);
+    reportExpensesEl.textContent = formatCurrency(expTotal);
+    reportSalariesEl.textContent = formatCurrency(salaryTotal);
+    reportProfitEl.textContent = formatCurrency(profit);
+    reportNoteEl.textContent =
+      "Note: Salaries use full monthly amounts. Adjust as needed for partial months or advanced payroll logic.";
+  });
+
+  // ==============================
+  // Initial setup
+  // ==============================
+  function init() {
+    renderProducts();
+    renderCart();
+    renderOrdersTable();
+    renderInventoryTable();
+    renderPurchaseProductOptions();
+    renderPurchasesTable();
+    renderExpensesTable();
+    renderStaffTable();
+
+    purchaseDateEl.value = todayDateStr();
+    expenseDateEl.value = todayDateStr();
+    const now = new Date();
+    const ym = now.toISOString().slice(0, 7);
+    reportMonthEl.value = ym;
+  }
+
+  init();
+</script>
+</body>
+</html>
